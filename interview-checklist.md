@@ -35,11 +35,18 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. FinnacleDesk has four layers: the chat page (UI), the server (`main.py`), the handler (`handler.py`), and the Gemini client (`gemini_client.py` - what I built in Module 1). Each layer has one job: UI collects questions, server routes them, handler orchestrates the flow, and my client talks to Google's API with retry logic. This separation means I can test each piece independently and swap the AI model by changing only one file.
+
 2.
+
 3.
-4.
-5.
+
+4. When Gemini's API fails, my implementation in `gemini_client.py` retries automatically up to 3 attempts total, waiting 1 second then 2 seconds between tries using tenacity's exponential backoff. If all attempts fail, the employee sees a friendly message: "I'm having trouble connecting right now." This handles transient overload without crashing the desk.
+
+5. In Module 1, only the employee's question text and a system instruction go to Gemini - no sensitive data yet. The API key stays in `.env` and is read via `os.getenv("GEMINI_API_KEY")` - I verified with the key check command `git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_"` that found nothing in staged files. The key is never printed, logged, or written anywhere in the code.
+
 6.
-7.
-8.
+
+7. My test call "What is FinnacleDesk?" took 2.77 seconds and used 82 tokens total (44 input + 38 output). These real counts come from `response.usage_metadata` and go to LangSmith via the `@traceable` decorator for cost tracking. The function measures total duration including any retry waits, so the employee knows the actual response time.
+
+8. I built the `call_gemini()` function following the G.U.I.D.E. classroom workflow with requirements, execution plan, and code generation plan all documented in `guide-docs/`. My implementation in `gemini_client.py` added a retry-decorated helper function and the main call logic - about 60 lines total. The commit is tagged "module-1" with all tests passing: pytest showed "6 passed, 1 skipped" and check.py reported "7/7 checks passed".
