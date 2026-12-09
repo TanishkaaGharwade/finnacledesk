@@ -1,1 +1,0 @@
-# finnacledesk-tanishkaa
