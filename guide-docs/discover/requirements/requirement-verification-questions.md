@@ -15,7 +15,7 @@ When a call comes in with no `asker_id` in the request's `_meta`, what error sho
 
 **Why I recommend B:** The test expects an error message containing "asker", and `RuntimeError` is appropriate for a system-level problem (the desk didn't set up the request correctly). We keep it simple without adding new exception types.
 
-[Answer]:
+[Answer]: B - Approved
 
 ---
 
@@ -30,7 +30,7 @@ How should the tool read `data/expense_claims.csv`?
 
 **Why I recommend B:** The data is small (a few rows), and loading it once at startup makes the tool faster. The desk runs the MCP server as a separate process for each message anyway, so "startup" means "once per message session."
 
-[Answer]:
+[Answer]: B - Approved
 
 ---
 
@@ -45,7 +45,7 @@ The expense_date and submitted_on fields in the CSV are already in YYYY-MM-DD fo
 
 **Why I recommend A:** The CSV already has the right format, and the test expects "2026-12-07" as a string. No need to convert.
 
-[Answer]:
+[Answer]: A - Approved
 
 ---
 
@@ -60,7 +60,7 @@ The `decided_by` field in the CSV can be empty (for pending claims). Should the 
 
 **Why I recommend A:** Keeping the structure consistent (all claims have all fields) makes it easier for the AI model to work with. An empty string clearly means "no decision yet."
 
-[Answer]:
+[Answer]: A - Approved
 
 ---
 
@@ -75,7 +75,7 @@ The amount field in the CSV contains numbers like 650, 900, 4200. Should they be
 
 **Why I recommend A:** The CSV contains whole numbers with no decimals, and the tool description will say "amounts in rupees" so the AI model knows the unit. Keep the data as integers for simplicity.
 
-[Answer]:
+[Answer]: A - Approved
 
 ---
 
