@@ -5,11 +5,11 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
 from typing import Annotated
 
-import pandas as pd
 from dotenv import load_dotenv
 from mcp.server.fastmcp import Context, FastMCP
 from pydantic import BaseModel, Field
@@ -35,11 +35,6 @@ class SearchHandbookInput(BaseModel):
     question: str = Field(min_length=1, max_length=500)
 
 
-class GetMyExpenseClaimsInput(BaseModel):
-    """The checked input of get_my_expense_claims. No fields: the tool takes no input."""
-    pass
-
-
 @mcp.tool()
 def search_handbook(
     question: Annotated[str, Field(min_length=1, max_length=500,
@@ -59,34 +54,35 @@ def search_handbook(
 
 # Module 3a: add the get_my_expense_claims tool below this line.
 
+CLAIMS_FILE = handbook_search.PROJECT_FOLDER / "data" / "expense_claims.csv"
+
+
+class NoInput(BaseModel):
+    """get_my_expense_claims takes no input: the model must have no way to name an employee."""
+    model_config = {"extra": "forbid"}
+
 
 @mcp.tool()
 def get_my_expense_claims(ctx: Context) -> str:
     """Get the expense claims of the employee who is asking.
-    
-    Takes no input. Returns a JSON list of the asker's expense claims, newest first
-    (by expense_date). Each claim includes:
-    - claim_id (string, e.g. "EXP-0033")
-    - employee_id (string, e.g. "E017")
-    - expense_date (string in YYYY-MM-DD format, e.g. "2026-12-07")
-    - vendor (string)
-    - category (string)
-    - amount (integer, in rupees)
-    - status (string, e.g. "pending", "approved")
-    - decided_by (string, empty if pending)
-    - submitted_on (string in YYYY-MM-DD format)
-    
-    The asker sees only their own claims.
+
+    Input: none. Pass an empty object. The desk supplies who is asking; never pass an employee ID.
+    Returns: a JSON list of that employee's claims, newest expense_date first (an empty list if
+    there are none). Each claim has claim_id (for example EXP-0033), employee_id, expense_date
+    (YYYY-MM-DD), vendor, category, amount (in rupees), status (for example pending or approved),
+    decided_by, and submitted_on (YYYY-MM-DD).
     """
-    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
-    if asker_id is None:
-        raise RuntimeError("No asker in request")
+    asker_id = asker_id_from(ctx)
     logger.info("get_my_expense_claims called by %s", asker_id)
-    
-    # Read and parse the CSV each time
-    expense_claims = pd.read_csv("data/expense_claims.csv")
-    my_claims = expense_claims[expense_claims["employee_id"] == asker_id]
-    my_claims = my_claims.sort_values("expense_date", ascending=False)
-    my_claims = my_claims.fillna("")  # Replace NaN with empty string
-    claims_list = my_claims.to_dict("records")
-    return json.dumps(claims_list, ensure_ascii=False)
+    if not asker_id:
+        raise ValueError("No asker in the request's _meta: the desk must send asker_id.")
+    NoInput()
+
+    with open(CLAIMS_FILE, encoding="utf-8", newline="") as f:
+        claims = [
+            {**row, "amount": float(row["amount"])}
+            for row in csv.DictReader(f)
+            if row["employee_id"] == asker_id
+        ]
+    claims.sort(key=lambda c: c["expense_date"], reverse=True)
+    return json.dumps(claims, ensure_ascii=False)
