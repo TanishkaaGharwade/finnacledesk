@@ -21,9 +21,6 @@ logger = logging.getLogger(__name__)
 
 mcp = FastMCP("finnacle")
 
-# Load expense claims once at module startup
-EXPENSE_CLAIMS = pd.read_csv("data/expense_claims.csv")
-
 
 def asker_id_from(ctx: Context) -> str | None:
     """Who is asking. The desk puts it in the request's _meta; the model never sees it.
@@ -86,7 +83,9 @@ def get_my_expense_claims(ctx: Context) -> str:
         raise RuntimeError("No asker in request")
     logger.info("get_my_expense_claims called by %s", asker_id)
     
-    my_claims = EXPENSE_CLAIMS[EXPENSE_CLAIMS["employee_id"] == asker_id]
+    # Read and parse the CSV each time
+    expense_claims = pd.read_csv("data/expense_claims.csv")
+    my_claims = expense_claims[expense_claims["employee_id"] == asker_id]
     my_claims = my_claims.sort_values("expense_date", ascending=False)
     my_claims = my_claims.fillna("")  # Replace NaN with empty string
     claims_list = my_claims.to_dict("records")

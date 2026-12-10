@@ -30,7 +30,7 @@ How should the tool read `data/expense_claims.csv`?
 
 **Why I recommend B:** The data is small (a few rows), and loading it once at startup makes the tool faster. The desk runs the MCP server as a separate process for each message anyway, so "startup" means "once per message session."
 
-[Answer]: B - Approved
+[Answer]: A - Read and parse the CSV each time the tool is called
 
 ---
 
