@@ -83,3 +83,10 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Done:** Implemented guard.py with regex staff ID detection and agent.py with LangGraph StateGraph. All 12 tests passed, all integration tests passed, check.py 8/8 passed.
 
 **Decision:** Moving to Finish stage - preparing for commit
+
+## Finish, 2026-12-10T14:59:26Z
+**Student said:** (commit completed)
+
+**Done:** Key check passed (no keys in staged files), 9 files staged and committed: agent.py, guard.py, and 7 guide-docs files. Working tree clean.
+
+**Decision:** Module 3b complete

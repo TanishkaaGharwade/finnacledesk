@@ -1,7 +1,7 @@
 # G.U.I.D.E. State
 
 ## Current Stage
-Finish (Deploy)
+Complete
 
 ## Stages Completed
 - Start
@@ -9,6 +9,10 @@ Finish (Deploy)
 - Execution Plan (Discover)
 - Code Generation Plan (Build)
 - Code and Test Run (Build)
+- Finish (Deploy)
+
+## Next Stage
+Module 3b is complete
 
 ## Next Stage
 Requirements (Discover)
